@@ -41,6 +41,19 @@ This creates all 24 chapters (with cover photos), the tags, the 59 recipes, and 
 original authors so their recipes keep their names. Brianna's recipes are credited to the admin
 running the import. Safe to press twice. (`npm run seed` does the same from the command line.)
 
+### Add the illustrations
+
+```bash
+npm run seed:illustrations              # or: pnpm seed:illustrations
+npm run seed:illustrations -- --force   # or: pnpm seed:illustrations --force
+```
+
+Uploads the drawings listed in `illustrations/illustration-map.json` to Media and sets each chapter's cover and each
+recipe's illustration. Records that already have one are skipped unless you pass `--force`. A recipe's own photo always
+shows instead of its illustration. Deploy first so the migration has run. For the live site, run it with that site's
+`DATABASE_URL`, `PAYLOAD_SECRET` and `BLOB_READ_WRITE_TOKEN`. The old import gave 23 chapters a photo cover, so replacing
+those needs `--force`.
+
 ### Add the family
 
 `/admin` → **Family**:

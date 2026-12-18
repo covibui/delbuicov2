@@ -128,6 +128,12 @@ export const Recipes: CollectionConfig = {
       admin: { description: 'Optional. Tips, conversions, variations.' },
     },
     { name: 'photo', type: 'upload', relationTo: 'media' },
+    {
+      name: 'illustration',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Optional drawing, shown only while there is no photo.' },
+    },
     { name: 'sourceUrl', label: 'Original link', type: 'text', admin: { position: 'sidebar' } },
     {
       name: 'addedBy',

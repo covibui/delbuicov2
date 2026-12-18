@@ -1863,6 +1863,70 @@ a.table-row:hover {
   color: var(--muted);
 }
 
+/* ---------- illustrations ----------
+   Ink drawings on white. Multiply turns the white into the paper colour, and the frame
+   drops its "no photo" stripes. Size is capped at the file's own pixels (Picture.tsx). */
+.is-illustration {
+  mix-blend-mode: multiply;
+  /* the files' white is slightly off-white; lift it so no faint box shows */
+  filter: brightness(1.04);
+}
+:is(.hero-photo, .band-photo, .mosaic a, .chap-photo, .chap-cover, .aside-photo, .phone-photo, .chap-thumb):has(
+    > .is-illustration
+  ) {
+  background: var(--paper);
+}
+:is(.hero-photo, .band-photo, .mosaic a, .chap-photo, .chap-cover, .aside-photo, .phone-photo, .chap-thumb, .toc-art)
+  > .is-illustration {
+  object-fit: contain;
+  margin: auto;
+}
+/* leave room for the cards and labels that overlap the picture */
+.hero-photo > .is-illustration {
+  inset: 24px 24px 100px;
+  width: calc(100% - 48px);
+  height: calc(100% - 124px);
+}
+.band-photo > .is-illustration {
+  left: 45%;
+  width: 55%;
+}
+.mosaic a > .is-illustration {
+  bottom: 36px;
+  height: calc(100% - 36px);
+}
+.chap-photo > .is-illustration {
+  inset: 0 0 64px 38%;
+  width: 62%;
+  height: calc(100% - 64px);
+}
+.chap-cover:has(> .is-illustration) {
+  height: 260px;
+  border: 0;
+}
+.toc-art {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.toc-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the file has wide blank margins above and below the table; trim only those */
+.banner {
+  aspect-ratio: 1304 / 440;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+}
+.banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 51%;
+}
+
 /* ---------- responsive (design breakpoints 960 / 760 / 700 / 600) ---------- */
 @media (max-width: 960px) {
   .nav {

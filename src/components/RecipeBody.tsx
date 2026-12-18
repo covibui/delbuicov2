@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
+import type { PictureData } from '@/lib/data'
+import { Picture } from './Picture'
 import { formatQty, quantityLabel, type ParsedIngredient } from '@/lib/ingredients'
 
 export type RecipeBodyProps = {
@@ -13,7 +15,8 @@ export type RecipeBodyProps = {
   equipment: string[]
   steps: string[]
   notes: string | null
-  photo: string | null
+  /** Photo, or the illustration standing in for it */
+  photo: PictureData | null
   credit: string
   tags: { id: number; name: string }[]
   source: string | null
@@ -32,7 +35,7 @@ export function RecipeBody(p: RecipeBodyProps) {
   return (
     <>
       <div className="phone-photo">
-        {p.photo ? <img src={p.photo} alt="" /> : <span className="pattern-label">No photo yet</span>}
+        {p.photo ? <Picture picture={p.photo} sizes="240px" eager /> : <span className="pattern-label">No photo yet</span>}
       </div>
 
       <div className="r-meta">
@@ -127,7 +130,7 @@ export function RecipeBody(p: RecipeBodyProps) {
 
         <aside className="col col-aside">
           <div className="aside-photo">
-            {p.photo ? <img src={p.photo} alt="" /> : <span className="pattern-label">No photo yet</span>}
+            {p.photo ? <Picture picture={p.photo} sizes="240px" eager /> : <span className="pattern-label">No photo yet</span>}
           </div>
           <div className="aside-facts">
             <div>

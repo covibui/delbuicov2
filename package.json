@@ -14,6 +14,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed.ts",
+    "seed:illustrations": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-illustrations.ts --",
     "ci": "payload migrate && npm run build"
   },
   "dependencies": {

@@ -5,6 +5,7 @@ import config from '@payload-config'
 import { cache } from 'react'
 import type { Chapter, Media, Recipe, Tag, User } from '@/payload-types'
 import { toRoman } from './ingredients'
+import { isIllustration } from './isIllustration'
 
 export const getPayloadClient = cache(() => getPayload({ config }))
 
@@ -53,6 +54,27 @@ export const getAllRecipes = cache(async () => {
 export function mediaUrl(m: Media | number | null | undefined, size: 'thumb' | 'card' | 'large' = 'card') {
   if (!m || typeof m !== 'object') return null
   return m.sizes?.[size]?.url || m.url || null
+}
+
+export type PictureData =
+  | { illustration: false; url: string }
+  | { illustration: true; url: string; alt: string; width: number; height: number }
+
+type MediaRef = Media | number | null | undefined
+
+export function pictureOf(m: MediaRef, size: 'thumb' | 'card' | 'large' = 'card'): PictureData | null {
+  if (!m || typeof m !== 'object') return null
+  // Drawings are small, so always use the original file.
+  if (isIllustration(m) && m.url && m.width && m.height) {
+    return { illustration: true, url: m.url, alt: m.alt || '', width: m.width, height: m.height }
+  }
+  const url = mediaUrl(m, size)
+  return url ? { illustration: false, url } : null
+}
+
+/** A recipe's photo, else its illustration, else null (the page shows the striped placeholder). */
+export function recipePicture(r: Recipe, size: 'thumb' | 'card' | 'large' = 'card'): PictureData | null {
+  return pictureOf(r.photo, size) ?? pictureOf(r.illustration, size)
 }
 
 export function chapterOf(r: Recipe): Chapter | null {

@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { Recipe } from '@/payload-types'
 import {
@@ -8,22 +9,24 @@ import {
   getCurrentUser,
   getPayloadClient,
   ingredientCount,
-  mediaUrl,
+  pictureOf,
+  recipePicture,
   stepCount,
   totalMinutes,
 } from '@/lib/data'
 import { formatMinutes } from '@/lib/ingredients'
+import { Picture } from '@/components/Picture'
 
 export const dynamic = 'force-dynamic'
 
 const listNames = (names: string[]) =>
   names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 
-/** Same recipe all week, changes every Monday. Prefers recipes with a photo. */
+/** Same recipe all week, changes every Monday. Prefers recipes with a picture. */
 function pickOfTheWeek(recipes: Recipe[]): Recipe | undefined {
   if (!recipes.length) return undefined
-  const withPhoto = recipes.filter((r) => mediaUrl(r.photo))
-  const pool = withPhoto.length ? withPhoto : recipes
+  const withPicture = recipes.filter((r) => recipePicture(r))
+  const pool = withPicture.length ? withPicture : recipes
   const week = Math.floor((Date.now() / 86400000 + 3) / 7) // weeks since a Monday
   return pool[week % pool.length]
 }
@@ -60,11 +63,11 @@ export default async function HomePage() {
 
   const featured = pickOfTheWeek(recipes)
   const featuredCh = featured ? chapterOf(featured) : null
-  const featuredPhoto = featured ? mediaUrl(featured.photo, 'large') : null
+  const featuredPhoto = featured ? recipePicture(featured, 'large') : null
 
   const newest = [...recipes].sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1)).slice(0, 3)
   const mosaicPool = recipes.filter((r) => r.id !== featured?.id && !newest.some((n) => n.id === r.id))
-  const mosaic = [...mosaicPool.filter((r) => mediaUrl(r.photo)), ...mosaicPool.filter((r) => !mediaUrl(r.photo))].slice(0, 4)
+  const mosaic = [...mosaicPool.filter((r) => recipePicture(r)), ...mosaicPool.filter((r) => !recipePicture(r))].slice(0, 4)
 
   const byCount = [...chapters].sort(
     (a, b) => (b.recipes?.docs?.length || 0) - (a.recipes?.docs?.length || 0) || a.order - b.order,
@@ -75,11 +78,22 @@ export default async function HomePage() {
     .filter((r) => chapterOf(r)?.id === biggest?.id)
     .map((r) => r.title)
     .sort((a, b) => a.localeCompare(b))
-  const biggestCover = mediaUrl(biggest?.cover, 'large')
+  const biggestCover = pictureOf(biggest?.cover, 'large')
 
   return (
     <main className="wrap">
       <div className="sheet">
+        <div className="banner">
+          <Image
+            className="is-illustration"
+            src="/banner/holiday-table.png"
+            width={1344}
+            height={756}
+            sizes="(max-width: 1180px) 100vw, 1100px"
+            alt="A holiday table: roast turkey, bread, gratin, salad, cocktails and a lattice pie"
+            preload
+          />
+        </div>
         <section className="hero">
           <div className="hero-text">
             <h1 className="t-hero">
@@ -102,7 +116,7 @@ export default async function HomePage() {
           </div>
           {featured ? (
             <Link href={`/recipes/${featured.slug}`} className="hero-photo">
-              {featuredPhoto ? <img src={featuredPhoto} alt="" /> : null}
+              {featuredPhoto ? <Picture picture={featuredPhoto} sizes="360px" eager /> : null}
               <span className="tag-card">
                 <span className="eyebrow" style={{ fontSize: 10, letterSpacing: '0.2em' }}>
                   Featured · {featuredCh?.title}
@@ -125,7 +139,7 @@ export default async function HomePage() {
         {featured ? (
           <section className="band">
             <div className="band-photo pattern">
-              {featuredPhoto ? <img src={featuredPhoto} alt="" /> : <span className="pattern-label">No photo yet</span>}
+              {featuredPhoto ? <Picture picture={featuredPhoto} sizes="300px" /> : <span className="pattern-label">No photo yet</span>}
             </div>
             <div className="band-card">
               <span className="eyebrow">Featured · {featuredCh?.title}</span>
@@ -167,10 +181,10 @@ export default async function HomePage() {
             {mosaic.length ? (
               <div className="mosaic">
                 {mosaic.map((r) => {
-                  const img = mediaUrl(r.photo, 'card')
+                  const img = recipePicture(r, 'card')
                   return (
                     <Link key={r.id} href={`/recipes/${r.slug}`} className="pattern">
-                      {img ? <img src={img} alt="" /> : null}
+                      {img ? <Picture picture={img} sizes="240px" /> : null}
                       <span>{r.title}</span>
                     </Link>
                   )
@@ -206,10 +220,10 @@ export default async function HomePage() {
             <div className="chap-list">
               {topChapters.map((c) => {
                 const n = c.recipes?.docs?.length || 0
-                const img = mediaUrl(c.cover, 'thumb')
+                const img = pictureOf(c.cover, 'thumb')
                 return (
                   <Link key={c.id} href={`/chapters/${c.slug}`}>
-                    <span className="chap-thumb">{img ? <img src={img} alt="" /> : null}</span>
+                    <span className="chap-thumb">{img ? <Picture picture={img} sizes="60px" /> : null}</span>
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                       <span className="t">{c.title}</span>
                       <span className="lbl" style={{ letterSpacing: '0.18em' }}>
@@ -223,7 +237,7 @@ export default async function HomePage() {
             {biggest ? (
               <div className="chap-feature">
                 <div className="chap-photo pattern">
-                  {biggestCover ? <img src={biggestCover} alt="" /> : <span className="pattern-label">Chapter cover</span>}
+                  {biggestCover ? <Picture picture={biggestCover} sizes="280px" /> : <span className="pattern-label">Chapter cover</span>}
                 </div>
                 <div className="chap-card">
                   <span className="eyebrow">Biggest chapter</span>
