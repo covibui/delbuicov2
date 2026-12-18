@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { getChapters } from '@/lib/data'
+import { getChapters, pictureOf } from '@/lib/data'
+import { Picture } from '@/components/Picture'
 import { toRoman } from '@/lib/ingredients'
 
 export const dynamic = 'force-dynamic'
@@ -21,9 +22,11 @@ export default async function ContentsPage() {
         <nav className="toc" aria-label="Chapters">
           {chapters.map((c) => {
             const n = c.recipes?.docs?.length || 0
+            const cover = pictureOf(c.cover, 'thumb')
             return (
               <Link key={c.id} href={`/chapters/${c.slug}`} className={n ? undefined : 'empty'}>
                 <span className="num">{toRoman(c.order)}.</span>
+                <span className="toc-art">{cover ? <Picture picture={cover} sizes="48px" /> : null}</span>
                 <span className="name">{c.title}</span>
                 <span className="dots" />
                 <span className="count">{n || 'empty'}</span>

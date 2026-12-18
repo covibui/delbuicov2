@@ -165,6 +165,10 @@ export interface Recipe {
    */
   notes?: string | null;
   photo?: (number | null) | Media;
+  /**
+   * Optional drawing, shown only while there is no photo.
+   */
+  illustration?: (number | null) | Media;
   sourceUrl?: string | null;
   /**
    * Credited on the recipe page.
@@ -421,6 +425,7 @@ export interface RecipesSelect<T extends boolean = true> {
   stepsText?: T;
   notes?: T;
   photo?: T;
+  illustration?: T;
   sourceUrl?: T;
   addedBy?: T;
   cookName?: T;

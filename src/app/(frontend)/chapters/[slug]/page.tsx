@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ChapterTable, type ChapterRow } from '@/components/ChapterTable'
-import { chapterOf, creditOf, getAllRecipes, getChapters, getCurrentUser, mediaUrl, totalMinutes } from '@/lib/data'
+import { chapterOf, creditOf, getAllRecipes, getChapters, getCurrentUser, pictureOf, totalMinutes } from '@/lib/data'
 import { toRoman } from '@/lib/ingredients'
+import { Picture } from '@/components/Picture'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,7 +32,7 @@ export default async function ChapterPage({ params }: Props) {
       total: totalMinutes(r),
       serves: r.servings ?? null,
     }))
-  const cover = mediaUrl(chapter.cover, 'large')
+  const cover = pictureOf(chapter.cover, 'large')
   const roman = toRoman(chapter.order)
 
   return (
@@ -49,7 +50,7 @@ export default async function ChapterPage({ params }: Props) {
             </p>
           </div>
           <div className="chap-cover pattern">
-            {cover ? <img src={cover} alt="" /> : <span className="pattern-label">Chapter cover</span>}
+            {cover ? <Picture picture={cover} sizes="280px" eager /> : <span className="pattern-label">Chapter cover</span>}
           </div>
         </div>
 

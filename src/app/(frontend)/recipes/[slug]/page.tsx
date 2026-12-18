@@ -8,7 +8,7 @@ import {
   getAllRecipes,
   getCurrentUser,
   getPayloadClient,
-  mediaUrl,
+  recipePicture,
   romanOf,
   tagsOf,
   totalMinutes,
@@ -61,7 +61,7 @@ export default async function RecipePage({ params }: Props) {
       item: i.item || i.raw || '',
       note: i.note,
     }))
-  const photo = mediaUrl(recipe.photo, 'card')
+  const photo = recipePicture(recipe, 'card')
   const total = totalMinutes(recipe)
 
   // previous / next within the chapter, A–Z
